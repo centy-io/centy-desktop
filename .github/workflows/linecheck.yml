@@ -1,0 +1,34 @@
+name: linecheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linecheck:
+    name: Line limits
+    runs-on: ubuntu-22.04
+    env:
+      LINECHECK_VERSION: v1.2.2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install linecheck (pinned release binary)
+        run: |
+          TARGET=x86_64-unknown-linux-gnu
+          ARCHIVE="linecheck-$LINECHECK_VERSION-$TARGET.tar.gz"
+          BASE="https://github.com/tupe12334/linecheck/releases/download/$LINECHECK_VERSION/$ARCHIVE"
+          curl -fsSLO "$BASE"
+          curl -fsSLO "$BASE.sha256"
+          sha256sum -c "$ARCHIVE.sha256"
+          tar xzf "$ARCHIVE"
+          sudo install "linecheck-$LINECHECK_VERSION-$TARGET/linecheck" /usr/local/bin/
+          rm -rf "$ARCHIVE" "$ARCHIVE.sha256" "linecheck-$LINECHECK_VERSION-$TARGET"
+
+      - name: Run linecheck
+        run: linecheck --status .

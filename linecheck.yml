@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/tupe12334/linecheck/main/schema/linecheck.schema.json
+
+# Per-file line limits, enforced in CI by .github/workflows/linecheck.yml.
+# Every other file (sh, json, toml, yml, md, ...) uses the built-in default:
+# warn 200 / error 400.
+rules:
+  - pattern: "**/*.rs"
+    warn: 200
+    warn_message: "Getting long — consider splitting into submodules"
+    error: 400
+    error_message: "Too large to review easily; split this file now"
+
+exclude:
+  # Submodules carry their own linecheck config.
+  - "centy-app/**"
+  - "centy-daemon/**"
+  # Lockfiles and generated code.
+  - "pnpm-lock.yaml"
+  - "**/Cargo.lock"
+  - "src-tauri/gen/**"
+  - "src-tauri/target/**"
+  - "src-tauri/icons/**"
+  - "node_modules/**"
